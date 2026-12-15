@@ -1,0 +1,23 @@
+# Full app: Node + persistent SQLite. This plan and disk incur Render charges.
+# Creating this file does not create or purchase a Render service.
+services:
+  - type: web
+    name: mongle-studio
+    runtime: node
+    plan: starter
+    buildCommand: node --check server.mjs && node --check app.js
+    startCommand: node server.mjs
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: MONGLE_DATA_DIR
+        value: /var/data/mongle
+    disk:
+      name: mongle-data
+      mountPath: /var/data
+      sizeGB: 1

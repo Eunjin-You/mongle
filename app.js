@@ -13,9 +13,10 @@ let sentenceParts=null, generatorFrom='home', firstLine='', doc=null, drafts=[],
 let help=false, saving=false, saveError='', saveChain=Promise.resolve(), saveTimer=null;
 let sessionStart=0, sessionEnd=0, baseSeconds=0, timer=null, expired=false, noticeTimer=null, navigationBusy=false;
 const originIsServer=location.protocol==='http:'||location.protocol==='https:';
+const backendAvailable=window.MONGLE_CONFIG?.backendAvailable===true;
 
 async function api(path, method='GET', payload) {
- if(!originIsServer)throw new Error('실제 로그인과 저장은 실행 중인 작업실 서버에서 이용할 수 있어요. 화면만 둘러보기를 선택해보세요.');
+ if(!originIsServer||!backendAvailable)throw new Error('계정과 원고 저장은 서버에 연결된 작업실에서 이용할 수 있어요.');
  let response;
  try { response=await fetch('/api'+path,{method,credentials:'same-origin',headers:payload?{'Content-Type':'application/json'}:{},body:payload?JSON.stringify(payload):undefined}); }
  catch { throw new Error('서버에 연결하지 못했어요. 입력한 글은 이 화면에 남아 있어요.'); }
@@ -54,7 +55,8 @@ function formError(error){const el=$('authError');if(el)el.textContent=error.mes
 
 function render(){
  $('previewBar').hidden=!demo;
- $('nav').innerHTML=user?`<span class="nav-name">${esc(user.name)} 작가님</span>${button('내 글','library','nav-button')}${button(demo?'둘러보기 끝':'로그아웃',demo?'exitDemo':'logout','nav-button')}`:'';
+ $('nav').innerHTML=user?`<span class="nav-name">${esc(user.name)} 작가님</span>${button('내 글','library','nav-button')}${backendAvailable?button(demo?'둘러보기 끝':'로그아웃',demo?'exitDemo':'logout','nav-button'):''}`:'';
+ if(!backendAvailable)$('previewBar').textContent='공개 체험판 · 글은 임시로 유지되며 새로고침하면 사라져요. 계정 저장은 서버 버전에서 제공해요.';
  document.title=(screen==='editor'?'집필 중 · ':'')+'몽글작업실';
  let html='';
  if(screen==='auth'){
@@ -63,7 +65,7 @@ function render(){
   html=`<section class="page home center">${character()}<div class="choices"><button class="choice mint" data-action="seed"><div class="icon" aria-hidden="true"><div class="sprout"><i class="stem"></i><i class="leaf"></i><i class="leaf r"></i></div></div><strong>아직 뭘 쓸지<br>모르겠어요</strong></button><button class="choice peach" data-action="scene"><div class="icon" aria-hidden="true"><div class="cloud"></div></div><strong>쓰고 싶은<br>장면이 있어요</strong></button><button class="choice lavender" data-action="continue"><div class="icon" aria-hidden="true"><div class="notebook"></div></div><strong>이어 쓰기 ↗</strong></button></div></section>`;
  }else if(screen==='generator'){
   const generated=!!sentenceParts;
-  html=`<section class="page generator center"><div class="back-row">${button(generatorFrom==='scene'?'← 내 문장으로 돌아가기':'← 다시 고르기','backGenerator','text-button')}</div>${character(true)}<h1>첫 문장은 이거 어떤가요?</h1><p class="muted lead">작은 말 조각 세 개로, 뜻밖의 이야기를 만나봐요.</p><div class="generator-box"><div class="sentence-pieces" aria-label="문장 조각">${['주어','목적어','서술어'].map((label,i)=>`<div class="piece ${['mint','peach','lavender'][i]}"><span>${label}</span><strong>${generated?esc(i===0?particle(sentenceParts[i],'이','가'):i===1?particle(sentenceParts[i],'을','를'):sentenceParts[i]):'?'}</strong></div>`).join('')}</div><div id="generatedSentence" class="assembled ${generated?'pulse':''}" aria-live="polite">${generated?esc(currentSentence()):'아래 버튼으로 첫 문장을 꺼내보세요.'}</div><div class="actions">${button(`<span class="shuffle" aria-hidden="true">⤨</span>${generated?'다시 섞어보기':'문장 만들기'}`,'shuffle','spin')}${generated?button('이 문장으로 이어 쓰기 →','useGenerated','primary'):''}</div><p class="help-line">조금 엉뚱해도 괜찮아요. 쓰면서 내 이야기로 바꿔보세요.</p></div></section>`;
+  html=`<section class="page generator center"><div class="back-row">${button(generatorFrom==='scene'?'← 내 문장으로 돌아가기':'← 다시 고르기','backGenerator','text-button')}</div>${character(true)}<h1>첫 문장은 이거 어떤가요?</h1><p class="muted lead">작은 말 조각 세 개로, 뜻밖의 이야기를 만나봐요.</p><div class="generator-box"><div class="sentence-pieces ${generated?'is-generated pulse':''}" aria-label="문장 조각" aria-live="polite" aria-atomic="true">${['주어','목적어','서술어'].map((label,i)=>`<div class="piece ${['mint','peach','lavender'][i]}">${generated?'':`<span>${label}</span>`}<strong>${generated?esc(i===0?particle(sentenceParts[i],'이','가'):i===1?particle(sentenceParts[i],'을','를'):sentenceParts[i]):'?'}</strong></div>`).join('')}</div><div class="actions">${button(`<span class="shuffle" aria-hidden="true">⤨</span>${generated?'다시 섞어보기':'문장 만들기'}`,'shuffle','spin')}${generated?button('이 문장으로 이어 쓰기 →','useGenerated','primary'):''}</div><p class="help-line">조금 엉뚱해도 괜찮아요. 쓰면서 내 이야기로 바꿔보세요.</p></div></section>`;
  }else if(screen==='firstLine'){
   html=`<section class="page center"><div class="back-row">${button('← 다시 고르기','home','text-button')}</div>${character(true)}<h1>그럼 한 문장만<br>지금 작성해볼까요?</h1><p class="muted">떠오르는 장면에서, 가장 먼저 보이는 것부터요.</p><form id="firstLineForm" class="first-line"><label for="firstLine">나의 첫 문장</label><textarea id="firstLine" maxlength="500" required placeholder="그날, 나는…">${esc(firstLine)}</textarea><div class="actions"><button class="primary" type="submit">이 문장으로 이어 쓰기 →</button></div></form>${button('문장이 생각나지 않아요','needSentence','text-button')}</section>`;
  }else if(screen==='editor'){
@@ -133,5 +135,5 @@ document.addEventListener('click',event=>{
  }
 });
 window.addEventListener('beforeunload',event=>{if(!demo&&(saving||saveTimer||saveError)&&doc){event.preventDefault();event.returnValue='';}});
-async function init(){render();if(originIsServer){try{user=(await api('/me')).user;go('home');}catch(error){if(error.status!==401)$('authError').textContent=error.message;}}}
+async function init(){if(!backendAvailable){demo=true;user={name:'체험 중인'};go('home');return;}render();if(originIsServer){try{user=(await api('/me')).user;go('home');}catch(error){if(error.status!==401)$('authError').textContent=error.message;}}}
 init();

@@ -20,7 +20,7 @@ const tokenHash = value => createHash('sha256').update(value).digest('hex');
 const cookieName = 'mongle_session';
 const sessionAge = 7 * 86400;
 const port = Number(process.env.PORT || 4317);
-const publicOrigin = process.env.PUBLIC_ORIGIN || `http://localhost:${port}`;
+const publicOrigin = new URL(process.env.PUBLIC_ORIGIN || process.env.RENDER_EXTERNAL_URL || `http://localhost:${port}`).origin;
 const secure = publicOrigin.startsWith('https:');
 const limits = new Map();
 const dummySalt = randomBytes(16).toString('hex');
@@ -66,6 +66,11 @@ const server = http.createServer(async (req,res) => {
  res.setHeader('X-Frame-Options','DENY');
  try {
   const path = new URL(req.url, publicOrigin).pathname;
+  if(path==='/healthz'&&req.method==='GET'){db.prepare('SELECT 1').get();json(res,200,{ok:true});return;}
+  if(path==='/config.js'&&req.method==='GET'){
+   res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'no-store'});
+   res.end('window.MONGLE_CONFIG = { backendAvailable: true };');return;
+  }
   if (!path.startsWith('/api/')) {
    if (req.method !== 'GET' || !assets.has(path)) fail(404,'찾을 수 없는 페이지예요.');
    const [file,type] = assets.get(path);res.writeHead(200,{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-cache'});res.end(await readFile(join(root,file)));return;
@@ -129,6 +134,6 @@ const server = http.createServer(async (req,res) => {
   if (!res.headersSent) json(res,error.status || 500,{error:error.status ? error.message : '저장하지 못했어요. 잠시 후 다시 시도해주세요.'});
  }
 });
-server.listen(port,process.env.HOST || '127.0.0.1',()=>console.log(`Mongle: ${publicOrigin}`));
+server.listen(port,process.env.HOST || '127.0.0.1',()=>console.log(`Mongle: ${publicOrigin}\nLISTEN_PORT=${server.address().port}`));
 function stop(){server.close(()=>{db.close();process.exit(0);});}
 process.on('SIGTERM',stop);process.on('SIGINT',stop);
