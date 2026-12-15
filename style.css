@@ -8,3 +8,5 @@ body{word-break:keep-all}textarea,.reading,.excerpt{overflow-wrap:anywhere}@medi
 
 /* Keep the book graphic and its label on the same visual center. */
 .choice.lavender .icon{position:relative;width:35px;height:35px;transform:none;display:block;flex:0 0 35px}.choice.lavender .icon .notebook{position:absolute;left:50%;top:50%;margin:0;transform:translate(-50%,-50%) rotate(12deg) scale(.42);transform-origin:center}.choice.lavender strong{line-height:35px}.is-generated .piece{gap:0}.is-generated .piece strong{font-size:20px}@media(max-width:700px){.is-generated .piece strong{font-size:16px}}
+
+#app:focus{outline:none}.auth-info{background:#e7eddf;border:1px solid #d8e1cb;border-radius:12px;padding:13px 15px;color:#637854;font-size:12px;line-height:1.8}

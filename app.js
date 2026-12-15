@@ -12,18 +12,11 @@ let screen='auth', authMode='login', user=null, demo=false, demoDrafts=[];
 let sentenceParts=null, generatorFrom='home', firstLine='', doc=null, drafts=[], readId=null;
 let help=false, saving=false, saveError='', saveChain=Promise.resolve(), saveTimer=null;
 let sessionStart=0, sessionEnd=0, baseSeconds=0, timer=null, expired=false, noticeTimer=null, navigationBusy=false;
-const originIsServer=location.protocol==='http:'||location.protocol==='https:';
-const backendAvailable=window.MONGLE_CONFIG?.backendAvailable===true;
-
-async function api(path, method='GET', payload) {
- if(!originIsServer||!backendAvailable)throw new Error('계정과 원고 저장은 서버에 연결된 작업실에서 이용할 수 있어요.');
- let response;
- try { response=await fetch('/api'+path,{method,credentials:'same-origin',headers:payload?{'Content-Type':'application/json'}:{},body:payload?JSON.stringify(payload):undefined}); }
- catch { throw new Error('서버에 연결하지 못했어요. 입력한 글은 이 화면에 남아 있어요.'); }
- let data;try{data=await response.json();}catch{throw new Error('작업실 서버가 응답하지 않아요. 로컬 서버가 실행 중인지 확인해주세요.');}
- if(!response.ok)throw Object.assign(new Error(data.error||'요청을 완료하지 못했어요.'),{status:response.status});
- return data;
-}
+const config=window.MONGLE_CONFIG||{};
+const backendAvailable=config.backend==='supabase'&&!!config.url&&!!config.publishableKey;
+const store=backendAvailable&&window.supabase&&window.createMongleStore?window.createMongleStore(window.supabase.createClient(config.url,config.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'mongle-auth-v1'}})):null;
+let authEmail='',authName='',authInfo='',authSubmitting=false,docOwner=null,pendingSaves=0;
+const appUrl=new URL('./',location.href);appUrl.hash='';appUrl.search='';
 function notify(message){clearTimeout(noticeTimer);$('toast').textContent=message;$('toast').hidden=false;noticeTimer=setTimeout(()=>$('toast').hidden=true,4000);}
 function message(title,text){$('messageTitle').textContent=title;$('messageText').textContent=text;$('messageActions').innerHTML=button('알겠어요','closeMessage','primary');$('message').showModal();}
 function currentSentence(){return sentenceParts?`${particle(sentenceParts[0],'이','가')} ${particle(sentenceParts[1],'을','를')} ${sentenceParts[2]}.`:'';}
@@ -33,25 +26,37 @@ function startClock(minutes=10){clearInterval(timer);baseSeconds=doc.seconds||0;
 function pauseClock(){if(doc&&sessionStart)doc.seconds=elapsed();baseSeconds=doc?.seconds||0;sessionStart=0;sessionEnd=0;clearInterval(timer);timer=null;}
 function titleFor(text){return text.trim().split('\n')[0].slice(0,45)||'아직 쓰지 않은 이야기';}
 function snapshot(){if(sessionStart)doc.seconds=elapsed();return {title:doc.title||titleFor(doc.body),body:doc.body,memo:doc.memo,sentence:doc.sentence,kind:doc.kind,status:doc.status,seconds:doc.seconds};}
-function status(){const element=$('saveStatus');if(element){element.textContent=saveError?'저장하지 못했어요':saving?'저장 중…':demo?'둘러보기 · 서버에 저장하지 않아요':'서버에 저장했어요';element.className='caption '+(saveError?'status-error':'status-ok');}if($('saveError')){$('saveError').textContent=saveError;if(saveError)$('saveError').append(document.createTextNode(' 아래 저장 재시도를 눌러주세요.'));}if($('retrySave'))$('retrySave').hidden=!saveError;}
+function status(){const element=$('saveStatus');if(element){element.textContent=saveError?'저장하지 못했어요':saving?'저장 중…':demo?'둘러보기 · 서버에 저장하지 않아요':'서버에 저장했어요';element.className='caption '+(saveError?'status-error':'status-ok');}if($('saveError')){$('saveError').innerHTML=saveError?esc(saveError)+(user?.email?button('다시 로그인','reauthenticate','text-button'):''):'';}if($('retrySave'))$('retrySave').hidden=!saveError;}
 function queueSave(){
  clearTimeout(saveTimer);saveTimer=null;
  if(!doc)return Promise.resolve();
- const target=doc,payload=snapshot();saving=true;status();
+ const target=doc,payload=snapshot(),isDemo=demo,owner=docOwner;pendingSaves++;saving=true;status();
  const task=saveChain.catch(()=>{}).then(async()=>{
   let saved;
-  if(demo){saved={...payload,id:target.id||crypto.randomUUID(),version:(target.version||0)+1,updated:Date.now()};const index=demoDrafts.findIndex(d=>d.id===saved.id);if(index<0)demoDrafts.unshift(saved);else demoDrafts[index]=saved;}
-  else {const response=await api(target.id?'/drafts/'+target.id:'/drafts',target.id?'PUT':'POST',{...payload,...(target.id?{version:target.version}:{})});saved=response.draft;}
+  if(isDemo){saved={...payload,id:target.id||crypto.randomUUID(),version:(target.version||0)+1,updated:Date.now()};const index=demoDrafts.findIndex(d=>d.id===saved.id);if(index<0)demoDrafts.unshift(saved);else demoDrafts[index]=saved;}
+  else {if(!store||!user||user.id!==owner)throw new Error('원고를 쓰던 계정으로 다시 로그인해주세요.');saved=await store.save(target.id,target.version,payload,owner);}
   target.id=saved.id;target.version=saved.version;target.updated=saved.updated;saveError='';
  });
  saveChain=task;
- return task.then(()=>{saving=false;status();},error=>{saving=false;saveError=error.message;status();throw error;});
+ return task.then(()=>{pendingSaves--;saving=pendingSaves>0;status();},error=>{pendingSaves--;saving=pendingSaves>0;saveError=error.message;status();throw error;});
 }
 function scheduleSave(){clearTimeout(saveTimer);if($('saveStatus'))$('saveStatus').textContent=demo?'변경 내용 반영 중…':'저장 대기 중…';saveTimer=setTimeout(()=>queueSave().catch(()=>{}),850);}
-async function loadDrafts(){drafts=demo?[...demoDrafts].sort((a,b)=>b.updated-a.updated):(await api('/drafts')).drafts;}
+async function loadDrafts(){drafts=demo?[...demoDrafts].sort((a,b)=>b.updated-a.updated):await store.list();}
 function go(next){screen=next;render();$('app').focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});}
 function busy(work){return async()=>{if(navigationBusy)return;navigationBusy=true;try{await work();}catch(error){message('잠깐만요',error.message);}finally{navigationBusy=false;}};}
 function formError(error){const el=$('authError');if(el)el.textContent=error.message;else message('잠깐만요',error.message);}
+function reauthenticate(){
+ if(!user?.email)return;
+ $('messageTitle').textContent='쓰던 글은 그대로 두고, 다시 로그인해요.';
+ $('messageText').textContent=user.email;
+ $('messageActions').innerHTML=`<form id="reauthForm"><label for="reauthPassword">비밀번호</label><input id="reauthPassword" type="password" autocomplete="current-password" minlength="8" maxlength="128" required><p id="reauthError" class="error" role="alert"></p><div class="actions"><button class="primary" type="submit">다시 로그인하고 저장</button>${button('닫기','closeMessage','text-button')}</div></form>`;
+ $('message').showModal();$('reauthPassword').focus();
+ $('reauthForm').addEventListener('submit',async event=>{
+  event.preventDefault();if(authSubmitting)return;authSubmitting=true;const submit=event.currentTarget.querySelector('[type=submit]');submit.disabled=true;
+  try{const result=await store.signIn(user.email,$('reauthPassword').value);$('reauthPassword').value='';if(result.id!==docOwner)throw new Error('이 원고를 작성한 계정으로 로그인해주세요.');user=result;await queueSave();$('message').close();notify('다시 로그인하고 원고를 저장했어요.');}
+  catch(error){$('reauthError').textContent=error.message;submit.disabled=false;}finally{authSubmitting=false;}
+ });
+}
 
 function render(){
  $('previewBar').hidden=!demo;
@@ -60,7 +65,7 @@ function render(){
  document.title=(screen==='editor'?'집필 중 · ':'')+'몽글작업실';
  let html='';
  if(screen==='auth'){
-  html=`<div class="auth-layout"><section class="auth-welcome"><h1>어떤 이야기든,<br>작은 한 문장부터.</h1>${character()}<p>오늘의 문장을 남겨두면,<br>다음에 같은 자리에서 이어갈 수 있어요.</p></section><section class="auth-form"><div class="tabs" role="tablist" aria-label="작업실 입장 방식"><button role="tab" aria-selected="${authMode==='login'}" data-action="loginTab">다시 왔어요</button><button role="tab" aria-selected="${authMode==='register'}" data-action="registerTab">처음이에요</button></div><h2>${authMode==='login'?'나의 작업실로 들어가기':'나만의 작업실 만들기'}</h2><p class="muted">${authMode==='login'?'이름과 비밀번호로 지난 글을 불러와요.':'다음에도 사용할 이름과 비밀번호를 정해주세요.'}</p><form id="authForm"><label for="name">작가 이름 · 로그인 아이디</label><input id="name" name="username" autocomplete="username" minlength="2" maxlength="24" required placeholder="나만의 작가 이름"><label for="password">비밀번호</label><input id="password" name="password" type="password" autocomplete="${authMode==='login'?'current-password':'new-password'}" minlength="8" maxlength="128" required placeholder="8자 이상 입력해주세요"><p class="error" id="authError" role="alert"></p><button class="primary full" type="submit">${authMode==='login'?'작업실 들어가기':'작업실 만들기'}</button></form><p class="caption" style="margin-top:17px">이름은 다른 작가와 겹치지 않게 정해주세요.<br>이 버전에는 비밀번호 찾기 기능이 없어요.</p>${button('로그인 없이 화면만 둘러보기','demo','text-button')}</section></div>`;
+  html=`<div class="auth-layout"><section class="auth-welcome"><h1>어떤 이야기든,<br>작은 한 문장부터.</h1>${character()}<p>오늘의 문장을 남겨두면,<br>다음에 같은 자리에서 이어갈 수 있어요.</p></section><section class="auth-form"><div class="tabs" role="tablist" aria-label="작업실 입장 방식"><button role="tab" aria-selected="${authMode==='login'}" data-action="loginTab">다시 왔어요</button><button role="tab" aria-selected="${authMode==='register'}" data-action="registerTab">처음이에요</button></div><h2>${authMode==='login'?'나의 작업실로 들어가기':'나만의 작업실 만들기'}</h2><p class="muted">${authMode==='login'?'이메일과 비밀번호로 지난 글을 불러와요.':'이메일과 비밀번호로 나의 글을 보관해요.'}</p>${authInfo?`<p class="auth-info" role="status">${esc(authInfo)}</p>`:''}<form id="authForm">${authMode==='register'?`<label for="displayName">작가 이름 · 닉네임</label><input id="displayName" name="nickname" autocomplete="nickname" minlength="1" maxlength="24" value="${esc(authName)}" required placeholder="몽글이가 불러줄 이름">`:''}<label for="email">이메일</label><input id="email" name="email" type="email" autocomplete="username" maxlength="254" value="${esc(authEmail)}" required placeholder="writer@example.com"><label for="password">비밀번호</label><input id="password" name="password" type="password" autocomplete="${authMode==='login'?'current-password':'new-password'}" minlength="8" maxlength="128" required placeholder="8자 이상 입력해주세요"><p class="error" id="authError" role="alert"></p><button class="primary full" type="submit">${authMode==='login'?'작업실 들어가기':'작업실 만들기'}</button></form><p class="caption" style="margin-top:17px">이메일은 로그인에, 작가 이름은 닉네임으로 사용해요.${authMode==='register'?'<br>가입 확인 메일이 오면 링크를 눌러주세요.':''}</p>${button('로그인 없이 화면만 둘러보기','demo','text-button')}</section></div>`;
  }else if(screen==='home'){
   html=`<section class="page home center">${character()}<div class="choices"><button class="choice mint" data-action="seed"><div class="icon" aria-hidden="true"><div class="sprout"><i class="stem"></i><i class="leaf"></i><i class="leaf r"></i></div></div><strong>아직 뭘 쓸지<br>모르겠어요</strong></button><button class="choice peach" data-action="scene"><div class="icon" aria-hidden="true"><div class="cloud"></div></div><strong>쓰고 싶은<br>장면이 있어요</strong></button><button class="choice lavender" data-action="continue"><div class="icon" aria-hidden="true"><div class="notebook"></div></div><strong>이어 쓰기 ↗</strong></button></div></section>`;
  }else if(screen==='generator'){
@@ -89,23 +94,31 @@ function render(){
 }
 
 async function submitAuth(event){
- event.preventDefault();const form=event.currentTarget;const submit=form.querySelector('[type=submit]');submit.disabled=true;$('authError').textContent='';
- try {const data=await api('/auth/'+authMode,'POST',{name:$('name').value,password:$('password').value});$('password').value='';user=data.user;go('home');}
- catch(error){formError(error);submit.disabled=false;}
+ event.preventDefault();if(authSubmitting)return;const form=event.currentTarget,submit=form.querySelector('[type=submit]');submit.disabled=true;authSubmitting=true;$('authError').textContent='';authEmail=$('email').value.trim();authName=$('displayName')?.value.trim()||authName;
+ try {
+  if(!store)throw new Error('로그인 기능을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해주세요.');
+  const password=$('password').value;
+  if(authMode==='register'){
+   const result=await store.signUp(authEmail,password,authName,appUrl.href);$('password').value='';
+   if(result.needsConfirmation){authInfo='가입 확인 메일을 보냈어요. 메일의 링크를 누른 뒤 로그인해주세요. 메일이 없으면 스팸함도 확인해주세요.';authMode='login';render();return;}
+   user=result.user;
+  }else{user=await store.signIn(authEmail,password);$('password').value='';}
+  authInfo='';go('home');
+ }catch(error){formError(error);submit.disabled=false;}finally{authSubmitting=false;}
 }
 function startDocument(sentence,kind){
  if(navigationBusy)return;
- doc={id:null,version:0,title:titleFor(sentence),body:sentence+'\n',memo:'',sentence,kind,status:'draft',seconds:0};saveError='';help=false;startClock();go('editor');queueSave().catch(()=>{});setTimeout(()=>{const el=$('manuscript');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}},0);
+ doc={id:crypto.randomUUID(),version:0,title:titleFor(sentence),body:sentence+'\n',memo:'',sentence,kind,status:'draft',seconds:0};docOwner=user?.id;saveError='';help=false;startClock();go('editor');queueSave().catch(()=>{});setTimeout(()=>{const el=$('manuscript');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}},0);
 }
 async function leaveEditor(){if(doc&&['editor','finish','read'].includes(screen)){await queueSave();pauseClock();}}
 async function openLibrary(){await leaveEditor();await loadDrafts();go('library');}
-async function resume(id){const d=drafts.find(d=>d.id===id);if(!d)return;doc={...d};doc.status='draft';saveError='';help=false;startClock();go('editor');await queueSave();}
+async function resume(id){const d=drafts.find(d=>d.id===id);if(!d)return;doc={...d};docOwner=user?.id;doc.status='draft';saveError='';help=false;startClock();go('editor');await queueSave();}
 
 document.addEventListener('click',event=>{
  const target=event.target.closest('[data-action]');if(!target)return;
  const action=target.dataset.action;
  const routes={
-  closeMessage:()=> $('message').close(),
+  closeMessage:()=> $('message').close(),reauthenticate,
   loginTab:()=>{authMode='login';render();},registerTab:()=>{authMode='register';render();},
   demo:()=>{demo=true;demoDrafts=[];user={name:'둘러보는'};go('home');},
   exitDemo:()=>{clearTimeout(saveTimer);pauseClock();demo=false;user=null;doc=null;saveError='';authMode='login';go('auth');},
@@ -125,15 +138,31 @@ document.addEventListener('click',event=>{
   library:openLibrary,
   continue:async()=>{await loadDrafts();if(drafts.length===1)await resume(drafts[0].id);else go('library');},
   resume:()=>resume(target.dataset.id),
-  read:()=>{readId=target.dataset.id;doc={...drafts.find(d=>d.id===readId)};saveError='';go('read');},
+  read:()=>{readId=target.dataset.id;doc={...drafts.find(d=>d.id===readId)};docOwner=user?.id;saveError='';go('read');},
   rename:async()=>{const title=$('readingTitle').value.trim();if(!title)throw new Error('제목을 한 글자 이상 적어주세요.');doc={...drafts.find(d=>d.id===readId),title};await queueSave();await loadDrafts();notify('제목을 바꿨어요.');},
-  logout:async()=>{await leaveEditor();await api('/auth/logout','POST',{});user=null;doc=null;drafts=[];go('auth');}
+  logout:async()=>{await leaveEditor();await store.signOut();user=null;doc=null;docOwner=null;drafts=[];go('auth');}
  };
  if(routes[action]){
-  const syncActions=['closeMessage','loginTab','registerTab','demo','exitDemo','seed','scene','needSentence','backGenerator','shuffle','help','extend','resumeCurrent','read'];
+  const syncActions=['closeMessage','reauthenticate','loginTab','registerTab','demo','exitDemo','seed','scene','needSentence','backGenerator','shuffle','help','extend','resumeCurrent','read'];
   if(action==='useGenerated')routes[action]();else if(syncActions.includes(action)){if(!navigationBusy)routes[action]();}else busy(routes[action])();
  }
 });
 window.addEventListener('beforeunload',event=>{if(!demo&&(saving||saveTimer||saveError)&&doc){event.preventDefault();event.returnValue='';}});
-async function init(){if(!backendAvailable){demo=true;user={name:'체험 중인'};go('home');return;}render();if(originIsServer){try{user=(await api('/me')).user;go('home');}catch(error){if(error.status!==401)$('authError').textContent=error.message;}}}
+async function init(){
+ if(!backendAvailable){demo=true;user={name:'체험 중인'};go('home');return;}
+ render();
+ if(!store){$('authError').textContent='로그인 기능을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해주세요.';return;}
+ try{user=await store.currentUser();if(user)go('home');}catch(error){$('authError').textContent=error.message;}
+ store.onChange((event,nextUser)=>{
+  if(demo||authSubmitting)return;
+  // Never run async Supabase calls inside the SDK's auth callback.
+  if(event==='SIGNED_OUT'&&user){
+   if(doc&&['editor','finish','read'].includes(screen)) {saveError='로그인이 해제됐어요. 원고를 복사해 둔 뒤 다시 로그인해주세요.';status();}
+   else{user=null;doc=null;drafts=[];go('auth');}
+  }else if(nextUser){
+   if(user&&user.id!==nextUser.id&&doc){saveError='다른 계정으로 바뀌었어요. 원고를 복사해 둔 뒤 새로고침해주세요.';status();return;}
+   user=nextUser;if(screen==='auth')go('home');
+  }
+ });
+}
 init();
