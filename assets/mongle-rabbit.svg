@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 260" fill="none">
+ <defs>
+  <radialGradient id="cream" cx="0" cy="0" r="1" gradientTransform="translate(120 112) rotate(57) scale(133 143)" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFF7"/><stop offset=".42" stop-color="#F6F0DB"/><stop offset=".77" stop-color="#DDD3B5"/><stop offset="1" stop-color="#BBAE8B"/></radialGradient>
+  <radialGradient id="earLeft" cx="0" cy="0" r="1" gradientTransform="translate(104 34) rotate(75) scale(100 37)" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFF8"/><stop offset=".5" stop-color="#F5EFD9"/><stop offset="1" stop-color="#C6B994"/></radialGradient>
+  <radialGradient id="earRight" cx="0" cy="0" r="1" gradientTransform="translate(173 30) rotate(88) scale(101 39)" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFF8"/><stop offset=".5" stop-color="#F1EBD3"/><stop offset="1" stop-color="#C0B38F"/></radialGradient>
+  <radialGradient id="white" cx=".3" cy=".2" r=".9"><stop stop-color="#FFFFFF"/><stop offset=".68" stop-color="#F6F4EB"/><stop offset="1" stop-color="#C4C3AF"/></radialGradient>
+  <radialGradient id="ink" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(5 3) rotate(68) scale(37 24)"><stop stop-color="#4D554B"/><stop offset=".43" stop-color="#222C27"/><stop offset="1" stop-color="#101815"/></radialGradient>
+  <linearGradient id="scarf" x1="100" y1="179" x2="180" y2="211" gradientUnits="userSpaceOnUse"><stop stop-color="#C5D2AF"/><stop offset=".45" stop-color="#A6BC91"/><stop offset="1" stop-color="#758E67"/></linearGradient>
+  <linearGradient id="scarfEnd" x1="175" y1="190" x2="197" y2="219" gradientUnits="userSpaceOnUse"><stop stop-color="#B9CDA3"/><stop offset="1" stop-color="#7E996C"/></linearGradient>
+  <linearGradient id="wood" x1="0" y1="0" x2="14" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#C39662"/><stop offset=".3" stop-color="#E9C796"/><stop offset=".52" stop-color="#F7DDB0"/><stop offset="1" stop-color="#BE905C"/></linearGradient>
+  <filter id="soft"><feGaussianBlur stdDeviation="5"/></filter>
+  <filter id="contact"><feGaussianBlur stdDeviation="2"/></filter>
+  <filter id="cast" x="25" y="0" width="260" height="255" filterUnits="userSpaceOnUse"><feDropShadow dx="7" dy="11" stdDeviation="5" flood-color="#6D6040" flood-opacity=".2"/></filter>
+  <filter id="eyeShadow" x="-50%" y="-30%" width="210%" height="180%"><feDropShadow dx="2" dy="3" stdDeviation="2" flood-color="#8A7C58" flood-opacity=".4"/></filter>
+  <filter id="scarfShadow" x="-20%" y="-30%" width="150%" height="190%"><feDropShadow dx="1" dy="3" stdDeviation="2" flood-color="#606744" flood-opacity=".3"/></filter>
+ </defs>
+ <ellipse cx="159" cy="233" rx="75" ry="10" fill="#8A7A54" opacity=".18" filter="url(#soft)"/>
+ <ellipse cx="154" cy="229" rx="46" ry="3.5" fill="#7F7351" opacity=".15" filter="url(#contact)"/>
+ <g filter="url(#cast)">
+  <ellipse cx="109" cy="71" rx="19" ry="49" fill="url(#earLeft)" transform="rotate(-17 109 71)"/>
+  <ellipse cx="180" cy="64" rx="20" ry="51" fill="url(#earRight)" transform="rotate(14 180 64)"/>
+  <path d="M94 64C91 46 94 33 99 29" stroke="#FFFFFC" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+  <path d="M169 35C172 23 178 19 182 20" stroke="#FFFFFC" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+  <path d="M76 164C76 118 104 89 148 88C192 86 221 115 225 159C230 204 209 224 156 226C105 228 75 211 76 164Z" fill="url(#cream)"/>
+  <path d="M89 140C95 118 108 109 122 105" stroke="#FFFFFA" stroke-width="5" stroke-linecap="round" opacity=".45"/>
+ </g>
+ <g filter="url(#eyeShadow)">
+  <ellipse cx="125" cy="147" rx="19" ry="25" fill="url(#white)" transform="rotate(-6 125 147)"/>
+  <ellipse cx="173" cy="145" rx="19" ry="25" fill="url(#white)" transform="rotate(6 173 145)"/>
+ </g>
+ <g transform="translate(116 132)"><ellipse cx="10" cy="16" rx="12" ry="18" fill="url(#ink)"/><ellipse cx="6" cy="7" rx="3.5" ry="5" fill="#FBFFFF" opacity=".95" transform="rotate(-25 6 7)"/><ellipse cx="15" cy="23" rx="2" ry="2.7" fill="#B2CBC0" opacity=".25"/></g>
+ <g transform="translate(163 130)"><ellipse cx="10" cy="16" rx="12" ry="18" fill="url(#ink)"/><ellipse cx="6" cy="7" rx="3.5" ry="5" fill="#FBFFFF" opacity=".95" transform="rotate(-25 6 7)"/><ellipse cx="15" cy="23" rx="2" ry="2.7" fill="#B2CBC0" opacity=".25"/></g>
+ <g filter="url(#scarfShadow)"><path d="M92 184C126 190 177 186 207 180C216 178 221 193 211 197C175 207 122 207 91 200C82 198 83 183 92 184Z" fill="url(#scarf)"/><path d="M178 193L196 191L201 220C202 228 182 232 181 222Z" fill="url(#scarfEnd)"/><path d="M93 187C125 192 169 188 201 183" stroke="#DBE7C7" stroke-width="2.5" stroke-linecap="round" opacity=".6"/></g>
+ <g transform="translate(251 132) rotate(26)"><ellipse cx="9" cy="98" rx="10" ry="4" fill="#8B7450" opacity=".12" filter="url(#contact)"/><rect x="0" y="0" width="13" height="82" rx="4" fill="url(#wood)"/><path d="M0 79L6.5 100L13 79Z" fill="#E2CCAA"/><path d="M3.7 91L6.5 100L9.3 91Z" fill="#635E50"/><path d="M3 7V76" stroke="#FFE5B7" stroke-width="1.3" stroke-linecap="round" opacity=".6"/></g>
+</svg>

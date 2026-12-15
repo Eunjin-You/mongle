@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 120" fill="none">
+ <defs>
+  <radialGradient id="clay" cx="0" cy="0" r="1" gradientTransform="translate(39 24) rotate(58) scale(100 104)" gradientUnits="userSpaceOnUse"><stop stop-color="#F0F5DC"/><stop offset=".42" stop-color="#CBDCBD"/><stop offset=".8" stop-color="#A4BEA1"/><stop offset="1" stop-color="#8DAB91"/></radialGradient>
+  <radialGradient id="blush" cx="0" cy="0" r="1" gradientTransform="translate(91 93) rotate(-124) scale(68 73)" gradientUnits="userSpaceOnUse"><stop stop-color="#C5BADF" stop-opacity=".85"/><stop offset="1" stop-color="#D0DCC3" stop-opacity="0"/></radialGradient>
+  <radialGradient id="white" cx=".3" cy=".2" r=".9"><stop stop-color="#FFFFFB"/><stop offset=".7" stop-color="#F6F1E7"/><stop offset="1" stop-color="#C4C5B6"/></radialGradient>
+  <radialGradient id="ink" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(4 3) rotate(65) scale(26 15)"><stop stop-color="#414A41"/><stop offset=".48" stop-color="#1D2824"/><stop offset="1" stop-color="#0B1412"/></radialGradient>
+  <filter id="shade" x="0" y="0" width="128" height="120" filterUnits="userSpaceOnUse"><feDropShadow dx="3" dy="6" stdDeviation="3" flood-color="#56694C" flood-opacity=".25"/></filter>
+  <filter id="eyeShade" x="-60%" y="-30%" width="240%" height="180%"><feDropShadow dx="1.3" dy="2.5" stdDeviation="1.5" flood-color="#4D674D" flood-opacity=".3"/></filter>
+  <filter id="blur"><feGaussianBlur stdDeviation="3"/></filter>
+  <path id="shape" d="M21 45C18 27 35 16 50 20C62 7 86 13 92 29C114 26 124 47 115 63C127 83 113 102 93 100C83 113 66 113 55 104C36 116 15 103 17 87C0 76 4 53 21 45Z"/>
+ </defs>
+ <ellipse cx="67" cy="112" rx="37" ry="3" fill="#7C826D" opacity=".16" filter="url(#blur)"/>
+ <g filter="url(#shade)"><use href="#shape" fill="url(#clay)"/><use href="#shape" fill="url(#blush)"/><path d="M26 42C27 29 38 25 49 27" stroke="#F7FAE9" stroke-width="3" stroke-linecap="round" opacity=".5"/></g>
+ <g filter="url(#eyeShade)">
+  <ellipse cx="49" cy="62" rx="13" ry="17" fill="url(#white)" transform="rotate(-5 49 62)"/>
+  <ellipse cx="83" cy="61" rx="13" ry="17" fill="url(#white)" transform="rotate(5 83 61)"/>
+ </g>
+ <g transform="translate(44 52)"><ellipse cx="7" cy="11" rx="8" ry="12" fill="url(#ink)"/><ellipse cx="4.3" cy="5" rx="2.5" ry="3.3" fill="#F5FFFF" opacity=".9" transform="rotate(-26 4.3 5)"/><circle cx="10" cy="15" r="1.1" fill="#9FB9B3" opacity=".45"/></g>
+ <g transform="translate(77 51)"><ellipse cx="7" cy="11" rx="8" ry="12" fill="url(#ink)"/><ellipse cx="4.3" cy="5" rx="2.5" ry="3.3" fill="#F5FFFF" opacity=".9" transform="rotate(-26 4.3 5)"/><circle cx="10" cy="15" r="1.1" fill="#9FB9B3" opacity=".45"/></g>
+</svg>
