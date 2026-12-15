@@ -34,3 +34,24 @@ input,textarea:not(.manuscript){background:linear-gradient(135deg,#f1ebdc,#fffdf
 .auth-welcome{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(140deg,#e3ead4,#c4d2b6);border:1px solid #f4f8e8;box-shadow:inset 3px 4px 4px #fbfff18c,inset -5px -6px 10px #879d7336,4px 7px 0 #acbb9b,9px 16px 21px #7b886525}.auth-welcome:before{content:'';position:absolute;width:170%;height:50%;border-radius:50%;left:-40%;bottom:-28%;background:linear-gradient(145deg,#e9efd9,#b2c29f);box-shadow:-3px -5px 8px #f9fff07a,5px 9px 15px #697f5145;z-index:-1}.auth-welcome h1{font-size:33px}
 .timer{font-family:var(--writing-font);font-size:22px;color:#5b7149;background:linear-gradient(140deg,#eef2df,#c9d6b6);border-color:#f9fbea;box-shadow:inset 2px 3px 3px #fbfff0,2px 4px 0 #acbc98,5px 8px 11px #6d7e5421}.tip,.banner,.auth-info{box-shadow:inset 1px 2px 2px #ffffff8c,2px 4px 0 #d7deca,4px 8px 12px #7b826218}.book-content h2{font-size:21px}.book-actions .secondary{font-family:var(--writing-font);font-size:15px}.book-content p{font-family:var(--utility-font)}
 @media(max-width:700px){header{height:82px;margin:0 19px}.brand{font-size:22px;gap:6px}.logo{width:40px;height:42px}.logo img{width:40px;height:38px}.shell{border-radius:27px;box-shadow:inset 2px 2px 2px #fffef9,2px 5px 0 #d5cebe,9px 19px 28px #776c5136}.page h1{font-size:26px}.choice{min-height:210px;padding:23px 8px}.choice strong{font-size:20px}.choices{gap:19px}.choice.lavender{margin-top:14px;width:192px}.choice.lavender strong{font-size:17px}.home .scene{height:214px;transform:scale(.9);margin-bottom:14px}.small-character{height:119px}.small-character .scene{transform:scale(.49)}.primary,.secondary,.spin{font-size:16px}.sentence-pieces{gap:12px;margin-bottom:28px}.piece{min-height:125px;padding:20px 6px}.is-generated .piece strong{font-size:18px}.piece strong{font-size:18px}.auth-form:before{font-family:var(--writing-font)}.auth-form{padding-top:31px}.timer{font-size:20px}.book-content h2{font-size:20px}}
+/* Original quiet face, with a different pose for each part of the writing flow. */
+.home .scene{height:173px;transform:scale(.77);transform-origin:top center;margin:0 auto 8px}
+.home-introduction{max-width:650px;margin:0 auto 30px}
+.home-introduction h1{font-family:var(--writing-font);font-size:23px;font-weight:400;line-height:1.85;letter-spacing:-.4px;margin:0 auto 16px;max-width:610px}
+.home-introduction>p{font-size:17px;line-height:1.95;color:#777061;margin:0 auto;max-width:620px}
+.home-introduction strong{display:inline-block;font-weight:400;font-size:19px;color:#6a8258;margin-top:7px}
+.home-question{margin:25px 0 0;padding-top:20px;position:relative}
+.home-question:before{content:'';position:absolute;top:0;left:calc(50% - 20px);width:40px;height:1px;background:#d8d7c3}
+.home-question h2{font-family:var(--writing-font);font-size:22px;line-height:1.7;margin:0 0 7px;color:#514c42}
+.home-question p{font-family:var(--writing-font);font-size:16px;color:#89806e;margin:0}
+.home .choices{padding-top:4px}
+.editor-heading,.shelf-heading{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+.editor-companion{position:relative;width:64px;height:62px;flex:0 0 64px}
+.editor-companion .small-character{height:62px;margin:0}
+.editor-companion .scene{position:absolute;left:50%;margin:0 0 0 -150px;transform:scale(.28);transform-origin:top center}
+.editor-heading h1{font-size:22px}
+.page-companion{position:relative;width:89px;height:88px;flex:0 0 89px}
+.page-companion .small-character{height:88px;margin:0}
+.page-companion .scene{position:absolute;left:50%;margin:0 0 0 -150px;transform:scale(.38);transform-origin:top center}
+.reading-companion{float:right;margin-top:-12px}
+@media(max-width:700px){.home .scene{height:151px;transform:scale(.68);margin-bottom:3px}.home-introduction{margin-bottom:25px}.home-introduction h1{font-size:20px;line-height:1.8;margin-bottom:15px}.home-introduction>p{font-size:16px;line-height:1.85}.home-introduction strong{font-size:18px}.home-question{margin-top:21px;padding-top:18px}.home-question h2{font-size:20px;line-height:1.65}.home-question p{font-size:15px;line-height:1.8}.desktop-break{display:none}.editor-companion{width:45px;height:49px;flex-basis:45px}.editor-companion .scene{transform:scale(.22)}.editor-heading{gap:6px}.editor-heading h1{font-size:18px}.shelf-heading{gap:5px}.page-companion{width:65px;height:72px;flex-basis:65px}.page-companion .scene{transform:scale(.3)}}

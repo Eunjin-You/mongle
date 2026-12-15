@@ -5,6 +5,7 @@ import { dirname,join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root=dirname(fileURLToPath(import.meta.url));
 const files=new Map([['/',['index.html','text/html']],['/index.html',['index.html','text/html']],['/app.js',['app.js','text/javascript']],['/supabase-store.js',['supabase-store.js','text/javascript']],['/config.js',['config.js','text/javascript']],['/style.css',['style.css','text/css']],['/assets/mongle-cloud.svg',['assets/mongle-cloud.svg','image/svg+xml']],['/assets/mongle-rabbit.svg',['assets/mongle-rabbit.svg','image/svg+xml']]]);
+for(const pose of ['thinking','profile','happy','reading'])files.set('/assets/mongle-rabbit-'+pose+'.svg',['assets/mongle-rabbit-'+pose+'.svg','image/svg+xml']);
 const server=http.createServer(async(req,res)=>{
  const asset=files.get(new URL(req.url,'http://localhost').pathname);
  if(req.method!=='GET'||!asset){res.writeHead(404);res.end('Not found');return;}
