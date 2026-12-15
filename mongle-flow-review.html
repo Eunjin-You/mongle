@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>몽글작업실 · 화면 구성 검토</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.7 system-ui,sans-serif;color:#292929;background:#ededed}button,input,textarea{font:inherit}button{cursor:pointer;background:white;border:1px solid #aaa;border-radius:7px;padding:10px 15px;color:inherit}button:hover{background:#eee}button:focus-visible,a:focus-visible{outline:3px solid #555;outline-offset:3px}button.primary{background:#333;color:white;border-color:#333}button.link{border:0;background:none;text-decoration:underline;padding:7px}h1,h2,h3,p{margin:0 0 14px}h1{font-size:19px}h2{font-size:23px}h3{font-size:16px}.review-head{background:#252525;color:white;padding:15px 24px}.review-head p{color:#ccc;font-size:12px;margin:4px 0 0}.layout{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1400px;margin:auto;min-height:calc(100vh - 92px)}aside{padding:24px;border-right:1px solid #ccc}aside button{display:block;text-align:left;width:100%;margin:7px 0;font-size:12px}aside button[aria-current=true]{border:2px solid #333;font-weight:700}.group{font-size:11px;color:#777;margin:22px 0 5px}.work{padding:28px}.map{font-size:12px;color:#666;margin-bottom:18px}.viewport{background:white;border:1px solid #aaa;border-radius:10px;min-height:580px;overflow:hidden}.app-head{padding:20px 28px;border-bottom:1px solid #ddd;display:flex;justify-content:space-between;align-items:center;gap:10px}.app-head strong{font-size:18px}.app-head button{font-size:12px;padding:6px 12px}.content{padding:32px;max-width:850px;margin:auto}.home{text-align:center;padding-top:30px}.character{display:grid;place-items:center;border:1px dashed #aaa;background:#f3f3f3;width:110px;height:105px;margin:0 auto 30px;color:#777;font-size:12px}.options{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:600px;margin:0 auto 22px}.option{min-height:185px;font-size:19px;line-height:1.7}.placeholder{font-size:12px;color:#888;display:block;margin-bottom:16px}.continue{padding:9px 30px}.task{border:1px solid #aaa;padding:24px;max-width:600px;margin:0 auto 14px;text-align:left}.muted{font-size:12px;color:#777}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.stack>*{margin-bottom:13px}textarea{width:100%;resize:vertical;border:1px solid #aaa;border-radius:4px;padding:15px;line-height:1.9;color:#333}textarea.manuscript{min-height:280px;margin:14px 0}.note-input{min-height:90px}label{display:block;margin:18px 0 8px}.banner{background:#eee;border:1px solid #aaa;padding:16px;margin:15px 0}.banner p{margin-bottom:10px}.tip{border-left:3px solid #999;background:#f5f5f5;padding:13px;margin-top:15px}.paper{border:1px solid #ccc;background:#fafafa;padding:20px;white-space:pre-wrap;min-height:120px;margin:16px 0}.list-item{display:block;width:100%;text-align:left;margin:14px 0;padding:20px}.list-item strong,.list-item small{display:block}.list-item small{color:#777;margin-top:6px}.annotations{background:#f6f6f6;border-left:3px solid #888;margin-top:20px;padding:18px 22px;font-size:13px}.annotations ul{padding-left:20px;margin:8px 0}.annotations li{margin:6px 0}.toast{background:#eee;padding:10px;margin:0 auto 20px;max-width:600px;font-size:13px}.review-controls{margin-top:17px;border-top:1px dashed #bbb;padding-top:12px}.review-controls button{font-size:11px;margin:4px;padding:6px 10px}.empty{text-align:center;padding:65px 10px}.definition{font-size:12px;color:#666}.summary{padding:20px 0}.summary p{font-size:13px}.review-label{font-size:11px;letter-spacing:1px;color:#777;margin-bottom:7px}@media(max-width:800px){.layout{grid-template-columns:1fr}aside{border:0;border-bottom:1px solid #ccc;padding:15px}aside nav{display:flex;gap:6px;overflow:auto}aside button{width:auto;white-space:nowrap}.group{display:none}.work{padding:15px}.content{padding:22px 16px}.option{font-size:16px;padding:10px;min-height:165px}.options{gap:12px}.app-head{padding:15px}.viewport{min-height:530px}}
+</style>
+</head>
+<body>
+<header class="review-head"><h1>몽글작업실 / 전체 흐름 와이어프레임</h1><p>화면 구성 검토용 · 버튼으로 이동 가능 · 실제 타이머와 브라우저 저장은 미구현 · 새로고침하면 입력이 초기화됩니다.</p></header>
+<div class="layout">
+<aside><p class="definition">실제 화면은 5종류입니다.<br>선택·도움말·시간 종료는 같은 화면 안에서 바뀌는 상태입니다.</p>
+<nav id="navigation" aria-label="검토할 화면"></nav>
+<div class="summary"><h3>기본 흐름</h3><p>① 시작에서 선택<br>→ 같은 자리에서 과제 확인<br>→ ② 집필<br>→ ③ 마무리<br>→ ① 시작으로 복귀</p><h3>이어서 쓰기</h3><p>① 하단 이어 쓰기<br>→ ④ 내 글에서 선택<br>→ ② 집필</p><h3>검토 전제</h3><p>앱 안에서 짧은 글을 씁니다. 원고 작성에 들어가기 전 필수 입력은 없습니다. 집필 시간은 10분, 연장은 5분입니다.</p><p>과제와 캐릭터의 조언은 예시입니다. 실제 작가의 노하우를 받아 내용별로 다듬습니다.</p></div>
+</aside>
+<main class="work"><p class="map" id="path"></p><div class="viewport"><div class="app-head"><strong>몽글작업실</strong><div id="appNav"></div></div><div class="content" id="screen"></div></div><section class="annotations" aria-label="화면 설계 의도"><strong id="screenName"></strong><ul id="notes"></ul><div class="review-controls" id="controls"></div></section></main>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sample='그날도 우편함은 비어 있을 줄 알았다.\n그런데 안쪽에 작은 열쇠 하나가 놓여 있었다. 나는 손을 뻗었다가 멈췄다.';
+const seedTasks=[['돌아왔더니, 낯선 물건이 놓여 있었다.','누가 두고 갔는지 설명하기 전에, 물건을 발견한 인물의 행동부터 써보세요.'],['매일 지나던 문이 오늘 처음 열려 있었다.','문 앞에 선 인물이 무엇을 듣고, 어떻게 움직이는지 써보세요.'],['도착한 편지에는 내일의 날짜가 적혀 있었다.','편지를 읽은 인물의 첫 반응부터 써보세요.']];
+let state='home',kind='seed',taskIndex=0,draft='',memo='',help=false,extended=false,saved=false,toast=false,recordTitle='';
+let savedDraft=sample,savedMemo='열쇠에 달린 이름표를 확인하는 장면';
+const screens=[['home','① 시작'],['seed','①-A 뭘 쓸지 모를 때'],['scene','①-B 쓰고 싶은 장면이 있을 때'],['writing','② 집필'],['expired','②-A 10분이 지났을 때'],['finish','③ 마무리'],['library','④ 내 글 / 이어 쓰기'],['empty','④-A 저장한 글이 없을 때'],['read','⑤ 저장한 글 보기']];
+const b=(label,action,cls='')=>`<button class="${cls}" data-action="${action}">${label}</button>`;
+function go(next){state=next;render();}
+function task(){return kind==='seed'?seedTasks[taskIndex%seedTasks.length]:kind==='scene'?['떠오르는 장면에서, 인물의 행동 하나부터.','장소나 배경을 모두 설명하지 않아도 돼요. 인물이 지금 하는 일부터 써보세요.']:['마지막 문장 다음, 행동 하나를 이어 써보세요.','앞부분을 고치기보다, 인물이 그다음에 하는 일을 써보세요.'];}
+function render(){
+ $('navigation').innerHTML=screens.map(([key,name])=>`<button data-view="${key}" aria-current="${state===key}">${name}</button>`).join('');
+ $('appNav').innerHTML=state==='home'||state==='seed'||state==='scene'?'':b('시작 화면','home','link');
+ let html='',notes=[],controls='',name='',path='';
+ if(['home','seed','scene'].includes(state)){
+ name='① 시작 화면 — 첫 선택과 집필 제안';path='첫 방문 또는 새 글 시작 → 선택 → 같은 화면에서 과제 확인';
+ html='<div class="home">'+(toast?'<div class="toast" role="status">오늘 쓴 글을 남겨뒀어요.</div>':'')+'<div class="character">[캐릭터 자리]</div>';
+ if(state==='home')html+=`<div class="options"><button class="option" data-action="seed"><span class="placeholder">[입체 아이콘]</span>아직 뭘 쓸지<br>모르겠어요</button><button class="option" data-action="scene"><span class="placeholder">[입체 아이콘]</span>쓰고 싶은<br>장면이 있어요</button></div>${b('이어 쓰기','continue','continue')}`;
+ else{const t=task();html+=`<div class="task"><h2>${esc(t[0])}</h2><p>${esc(t[1])}</p><p class="muted">10분 동안 써봐요.</p>${b('이 장면으로 시작하기','start','primary')}</div><div class="row" style="justify-content:center">${state==='seed'?b('다른 제안','another','link'):''}${b('다시 고르기','home','link')}</div>`;}
+ html+='</div>';
+ notes=['처음에는 제목과 선택 문구만 보여줍니다. 앞의 두 선택지는 크게, 이어 쓰기는 아래에 작게 둡니다.','선택 후에는 카드 자리에 과제가 나타납니다. 새 페이지나 확인 절차를 추가하지 않습니다.','장면이 있는 사람에게는 소재를 강제로 정해주지 않습니다. 바로 자신의 장면을 쓰도록 안내합니다.','컨디션·목표 분량·시간·프로젝트 이름은 미리 묻지 않습니다.'];
+ controls=b('재방문 예시: 최근 글을 이어 쓰기','demoContinue')+b('기록이 없는 상태 보기','empty');
+ }else if(state==='writing'||state==='expired'){
+ name='② 집필 화면 — 원고가 중심';path='시작 또는 이어 쓰기 → 집필 → 마무리';
+ const t=task();html=`<div class="row between"><strong>${esc(t[0])}</strong><span class="muted">${state==='expired'?'00:00':extended?'05:00':'10:00'}</span></div>`;
+ if(kind==='continue'&&memo)html+=`<p class="muted" style="margin-top:12px">지난번 남긴 메모: ${esc(memo)}</p>`;
+ if(state==='expired')html+=`<div class="banner"><p>10분을 썼어요. 지금 문장을 마치고 정리해도 좋아요.</p><div class="row">${b('마무리하기','finish','primary')}${b('조금 더 쓰기 · 5분','extend')}</div></div>`;
+ html+=`<label for="draft" class="muted">원고</label><textarea class="manuscript" id="draft" placeholder="여기에 첫 문장을 써보세요.">${esc(draft)}</textarea><div class="row between"><span class="muted">[자동 저장 상태 표시 자리]</span><div>${b('막혔어요', 'help','link')}${b('여기까지 쓰기','finish','primary')}</div></div>`;
+ if(help)html+=`<div class="tip"><strong>[캐릭터의 한마디]</strong><p>다음 문장이 안 떠오르면, 인물의 손이 무엇을 하는지부터 써보세요.</p>${b('접기','help','link')}</div>`;
+ notes=['과제는 한 줄로 줄이고, 원고 입력 공간을 가장 크게 둡니다.','막혔어요를 누를 때만 도움말 하나를 같은 화면에 펼칩니다.','10분이 끝나도 입력을 막거나 다른 화면으로 이동시키지 않습니다. 연장은 앱이 5분으로 정합니다.','실제 구현에서는 입력할 때 저장합니다. 화면을 나갔다 돌아와도 미완성 글을 복구해야 합니다.','이 검토본에서는 입력이 탭 안에서만 유지됩니다. 실제 자동 저장과 시간 측정은 하지 않습니다.'];
+ controls=b('예시 원고 채우기','fill')+b('시간 종료 상태 보기','expired')+b('빈 원고로 마무리 보기','blankFinish');
+ }else if(state==='finish'){
+ name='③ 마무리 화면 — 다음 방문을 위한 책갈피';path='집필 → 선택 메모 → 완료 → 시작 화면';
+ html=draft.trim()?`<div class="character">[캐릭터 자리]</div><h2>다음에는 여기서 이어가요.</h2><p class="muted">방금 쓴 글의 마지막 부분</p><div class="paper">${esc(draft.slice(-240))}</div><label for="memo">다음에 쓰고 싶은 게 떠오르면 한 줄만 남겨주세요. <span class="muted">선택</span></label><textarea class="note-input" id="memo" placeholder="예: 열쇠에 달린 이름표를 확인하는 장면">${esc(memo)}</textarea><div style="margin-top:20px" class="row">${b('오늘은 여기까지','complete','primary')}${b('다시 쓰기','writing','link')}</div>`:`<div class="empty"><div class="character">[캐릭터 자리]</div><h2>고른 장면은 남겨둘게요.</h2><p>다음에 같은 자리에서 시작해도 괜찮아요.</p><div class="row" style="justify-content:center">${b('오늘은 여기까지','complete','primary')}${b('돌아가서 쓰기','writing')}</div></div>`;
+ notes=['느낌·성취도·작업 결과 같은 추가 설문을 요구하지 않습니다.','다음에 쓸 내용 메모는 선택입니다. 비워둔 채로 완료할 수 있습니다.','완료하면 별도 축하 페이지를 거치지 않고 시작 화면으로 돌아갑니다.','글의 제목은 첫 문장으로 자동 지정합니다. 제목 수정은 저장한 글 보기에서 할 수 있게 합니다.','아무것도 쓰지 않았다면 빈 글을 쌓지 않고, 선택한 과제만 다음 방문을 위해 보관합니다.'];
+ controls=b('원고가 있는 상태','filledFinish')+b('원고가 없는 상태','blankFinish');
+ }else if(state==='library'||state==='empty'){
+ name='④ 내 글 — 이어 쓸 글 선택';path='시작 화면 하단 이어 쓰기 → 글 선택 → 집필';
+ html='<h2>어떤 글을 이어 쓸까요?</h2>';
+ if(state==='empty')html+=`<div class="empty"><p>아직 남겨둔 글이 없어요.</p>${b('첫 글 시작하기','home','primary')}</div>`;
+ else html+=`<button class="list-item" data-action="resume"><strong>${esc(savedDraft.split('\n')[0].slice(0,35)||'제목 없는 글')}</strong><small>최근 작업 · 10분</small><small>다음: ${esc(savedMemo||'마지막 문장 다음부터 이어 쓰기')}</small></button><div class="row">${b('저장한 글 보기','read','link')}${b('새 글 시작하기','home','link')}</div>`;
+ notes=['최근에 쓴 글부터 보여줍니다. 첫 목록은 카드 한 종류로 통일합니다.','글 카드를 누르면 별도 확인 없이 집필 화면으로 들어갑니다. 지난 원고와 다음 메모를 불러옵니다.','저장한 글 보기는 읽기·제목 변경이 필요할 때 쓰는 보조 경로입니다.','재방문 시 최근 글이 한 편이면 시작 화면의 이어 쓰기에서 바로 열어도 됩니다. 두 편 이상일 때 이 목록을 거칩니다.','여러 글이 있어도 핵심 집필 흐름에 작품 분류나 폴더 생성을 요구하지 않습니다.'];
+ controls=b('저장한 글 없음','empty')+b('저장한 글 있음','library');
+ }else if(state==='read'){
+ name='⑤ 저장한 글 보기 — 읽기와 관리';path='내 글 → 저장한 글 보기 → 이어 쓰기';
+ html=`<div class="row between"><h2 id="recordTitle">${esc(recordTitle||savedDraft.split('\n')[0].slice(0,35)||'제목 없는 글')}</h2>${b('제목 바꾸기','rename','link')}</div><p class="muted">최근 작업 · 10분</p><div class="paper">${esc(savedDraft)}</div><p>다음에 쓸 내용: ${esc(savedMemo||'남긴 메모 없음')}</p><div class="row">${b('이어서 쓰기','resume','primary')}${b('목록으로','library','link')}</div>`;
+ notes=['원고 전체와 다음 메모를 한곳에서 확인합니다.','필요할 때만 제목을 바꿉니다. 글을 시작하기 위한 필수 조건으로 두지 않습니다.','글 삭제·내보내기 같은 관리 기능은 후속 검토 대상으로 둡니다.'];
+ }
+ $('screen').innerHTML=html;$('screenName').textContent=name;$('path').textContent=path;$('notes').innerHTML=notes.map(n=>`<li>${esc(n)}</li>`).join('');$('controls').innerHTML='<span class="muted">검토용 상태 전환: </span>'+controls;
+ if($('draft'))$('draft').addEventListener('input',e=>draft=e.target.value);
+ if($('memo'))$('memo').addEventListener('input',e=>memo=e.target.value);
+ }
+ document.addEventListener('click',e=>{
+ const view=e.target.closest('[data-view]');if(view){const v=view.dataset.view;if(v==='seed'||v==='scene')kind=v;if(v==='writing'||v==='expired'||v==='finish')draft=draft||sample;go(v);return;}
+ const button=e.target.closest('[data-action]');if(!button)return;const a=button.dataset.action;
+ if(a==='seed'||a==='scene'){kind=a;toast=false;go(a);}
+ else if(a==='start'){draft='';memo='';help=false;extended=false;go('writing');}
+ else if(a==='another'){taskIndex++;render();}
+ else if(a==='help'){help=!help;render();}
+ else if(a==='extend'){extended=true;go('writing');}
+ else if(a==='fill'){draft=sample;render();}
+ else if(a==='blankFinish'){draft='';go('finish');}
+ else if(a==='filledFinish'){draft=sample;go('finish');}
+ else if(a==='complete'){if(draft.trim()){savedDraft=draft;savedMemo=memo;saved=true;}toast=!!draft.trim();go('home');}
+ else if(a==='continue'){if(saved){kind='continue';draft=savedDraft;memo=savedMemo;go('writing');}else go('empty');}
+ else if(a==='demoContinue'||a==='resume'){kind='continue';draft=savedDraft;memo=savedMemo;extended=false;help=false;go('writing');}
+ else if(a==='rename'){const title=prompt('이 글의 제목을 입력해주세요.',$('recordTitle').textContent);if(title&&title.trim()){recordTitle=title.trim();render();}}
+ else{if(a==='home')toast=false;go(a);}
+ });
+ render();
+</script>
+</body>
+</html>
+
