@@ -11,7 +11,11 @@
  <ellipse cx="67" cy="112" rx="37" ry="3" fill="#7C826D" opacity=".16" filter="url(#blur)"/>
  <g filter="url(#shade)"><use href="#shape" fill="url(#clay)"/><use href="#shape" fill="url(#blush)"/><path d="M26 42C27 29 38 25 49 27" stroke="#F7FAE9" stroke-width="3" stroke-linecap="round" opacity=".5"/></g>
  <g filter="url(#eyeShade)">
-  <ellipse cx="49" cy="62" rx="13.5" ry="18" fill="url(#ink)" transform="rotate(-5 49 62)"/>
-  <ellipse cx="83" cy="61" rx="13.5" ry="18" fill="url(#ink)" transform="rotate(5 83 61)"/>
+  <ellipse cx="47" cy="62" rx="16" ry="22" fill="url(#ink)" transform="rotate(-5 47 62)"/>
+  <ellipse cx="85" cy="61" rx="16" ry="22" fill="url(#ink)" transform="rotate(5 85 61)"/>
  </g>
+ <ellipse cx="42" cy="52" rx="4.5" ry="6" fill="#FFFFFF" transform="rotate(-22 42 52)"/>
+ <ellipse cx="80" cy="51" rx="4.5" ry="6" fill="#FFFFFF" transform="rotate(-22 80 51)"/>
+ <ellipse cx="53" cy="73" rx="1.8" ry="2.3" fill="#D8EEE3" opacity=".65"/>
+ <ellipse cx="91" cy="72" rx="1.8" ry="2.3" fill="#D8EEE3" opacity=".65"/>
 </svg>
